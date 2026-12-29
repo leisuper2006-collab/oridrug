@@ -1,5 +1,7 @@
 # OriDrug 科研工作台
 
+[校园版 1.2.0 · 安卓和 Windows 安装包](https://leisuper2006-collab.github.io/oridrug/campus/) · [随身工作台](https://leisuper2006-collab.github.io/oridrug/studio/index.html)
+
 [打开正式网页](https://leisuper2006-collab.github.io/oridrug/) · [安装与实操课程](https://github.com/leisuper2006-collab/oridrug/releases/tag/v0.8.3)
 
 OriDrug 将研究问题、结构、计算、实验记录和公开临床证据放进同一个项目。注册后直接进入「疾病与研发目标」，可以新建项目或选择公开案例。网页和 Android 共用同一套十八个阶段。用手机进入项目后，点「研究流程」切换阶段，点「本页步骤」直接找表单，点「检查与交付」查看结果和版本。
