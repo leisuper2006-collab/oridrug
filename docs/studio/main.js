@@ -131,7 +131,13 @@ async function boot(){
  try{who=await bridge.init()}catch{}
  ctx.ownerId=who?.id||"local";await load(who?.id,bridge.localKey());await syncJobs();ready=true;await render()
  if(who)setInterval(()=>{if(!document.hidden)syncJobs(false)},25000)
- if(!native&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
+ if(!native&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(async()=>{
+   const reg=await navigator.serviceWorker.ready
+   const warm=()=>reg.active?.postMessage('od-warm')
+   warm()
+   navigator.serviceWorker.addEventListener('controllerchange',warm)
+   window.addEventListener('online',warm)
+ }).catch(()=>{})
 }
 boot().catch(e=>{console.error(e);root.textContent='本机档案无法打开，请允许浏览器保存站点数据后重试。'})
 
