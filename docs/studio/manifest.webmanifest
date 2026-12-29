@@ -1,0 +1,25 @@
+{
+  "name": "OriDrug 随身工作台",
+  "short_name": "OriDrug",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#075647",
+  "background_color": "#fcfaf5",
+  "icons": [
+    {
+      "src": "mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html?tab=evidence",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
