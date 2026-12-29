@@ -1,0 +1,35 @@
+.od-focus{margin:18px 0 20px;padding:18px 22px;background:#edf5ef;border:1px solid #d7e6dd;border-radius:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.od-focus strong{font-size:19px;color:#074b40}.od-focus p{margin:3px 0 0;color:#375e56;font-size:14px}.od-focus div{flex:1;min-width:190px}
+.od-focus button{font-size:15px}.od-filter{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}.od-filter label,.od-filter input,.od-filter select{min-width:0;width:100%}
+.od-filter small{grid-column:1/-1}.odf .of-item[hidden],.odf .od-proof[hidden]{display:none!important}
+.od-proof{padding:6px 0}.od-proof label{font-size:14px}.od-proof textarea{min-height:60px}
+.od-round{max-width:1140px;margin:auto;padding-bottom:60px}.od-round h1{line-height:1.32;font-size:clamp(25px,3.3vw,42px);letter-spacing:-.03em;margin:20px 0 12px;color:#104d40}
+.od-round h2{font-size:20px;margin:14px 0}.od-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:22px 0}
+.od-layout section{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.3vw,30px);min-width:0;overflow-wrap:anywhere}
+.od-layout aside section{margin:0 0 12px}.od-layout section>p{margin:9px 0 16px}.od-layout a{color:var(--jade);font-size:14px}
+.od-round .pick{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 16px;font-weight:550;line-height:1.55}
+.od-round [aria-pressed=true]{background:#e1f4ea;border-color:#117158;box-shadow:inset 3px 0 #117158}
+.od-round small{display:block;font-weight:400;color:#51736a;font-size:14px}.od-round .od-qrcode{width:min(190px,80%);margin:10px auto}
+.od-round .od-qrcode svg{width:100%;display:block}.od-round details{margin:16px 0}.od-round form{margin-top:14px;display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.od-round label{display:block;font-weight:600;color:#104d40}.od-round input,.od-round textarea{background:white;width:100%;display:block;border:1px solid #acc4b8;border-radius:8px;padding:10px;font-weight:400;margin-top:6px}
+.od-verdict{border-left:3px solid #1d845e;padding-left:16px}.od-verdict[data-ok=false]{border-color:#ba6126}.od-verdict[data-ok=false] b{color:#a14a15}
+.od-reteach{background:#e5f5ed;white-space:pre-line;color:#13483b;padding:16px 20px;border-radius:12px}
+@media(max-width:760px){.od-layout{grid-template-columns:100%;gap:8px}.od-focus{gap:8px;padding:15px}.od-focus button{flex:auto}.od-round form label{width:100%}.od-filter{grid-template-columns:1fr}.od-layout aside section{padding:14px}.od-round h2{font-size:18px}.od-round{padding:0 0 30px}.od-round button{min-height:44px}}
+
+.od-short{display:none}
+@media(max-width:700px){
+ #odnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px 0 12px;gap:2px}
+ #odnav button{padding:0 1px;min-width:0;min-height:42px;font-size:clamp(13px,3.6vw,16px)}
+ .od-short{display:inline}.od-long{display:none}
+ .odhero{padding:21px 18px;min-height:209px}
+ .odhero h1{max-width:none;font-size:clamp(23px,6.35vw,29px)}
+ .odhero p{margin:7px 0 15px;max-width:76%;line-height:1.65}
+ .odgrid button:not(:last-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;padding:14px 0}
+ .odgrid button:not(:last-child) span{grid-column:1/-1}
+ .odgrid svg{height:24px;width:24px;margin:0}
+ .odsection{margin:17px 0}.odgrid{margin:5px 0}
+ .odgrid button span{line-height:1.55;font-size:13px}
+ .odgrid button:last-child{padding:12px 0}
+ .odtools button{min-height:42px}
+}
+@media(max-width:350px){.odbrand b{font-size:18px}.odtools button{font-size:12px}.odsection .odtop small{font-size:12px}}

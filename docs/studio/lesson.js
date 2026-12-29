@@ -1,3 +1,5 @@
+import {reteach} from './review.js'
+import {nativeAndroid,capturePhoto,dictate} from './capture.js'
 import {viewer,measure} from './vendor/lesson/viewer.js';
 import {roles,rubric,makeRoom,fresh,literature,challenge,choices,nextQ,normRoom,decodeRoom,encodeRoom,grading,cleanResponse} from './vendor/lesson/study.js';
 import qrcode from './vendor/lesson/qrcode.js';
@@ -194,7 +196,7 @@ export function mountLesson(root,tab,ctx){
    const refs=[...new Set(roster.flatMap(x=>x.answer.refs))].map(k=>literature.find(x=>x.key===k));
    const observations=[...new Set(roster.flatMap(x=>x.answer.observations.map(y=>y.chain)))].sort().map(chain=>({chain,distance:measure(chain).d}));
    const counts=challenge.map((x,i)=>({topic:x[0],sentence:x[1],note:x[2],correct:roster.filter(v=>v.answer.marks.includes(i)===(i!==4)).length}));
-   return {format:'oridrug.lesson-team.v1',room,refs,observations,counts,gaps,participants:roster,createdAt:new Date().toISOString()};
+   return {format:'oridrug.lesson-team.v1',reteach:reteach(gaps,roster.length),room,refs,observations,counts,gaps,participants:roster,createdAt:new Date().toISOString()};
  }
  function report(){
    const a=aggregate();
@@ -202,7 +204,7 @@ export function mountLesson(root,tab,ctx){
    return `<div class="orl-col orl-summary"><div class="orl-kicker">小组报告　/　${roster.length} 份答卷</div><h3>${esc(room.title)}</h3><p>${esc(room.task)}</p>
     <div class="orl-duo"><div><h4>共同引用</h4><p>${a.refs.map(x=>esc(x.source)).join('、')||'尚无引用'}</p><h4>共同观察</h4><p>${a.observations.map(x=>x.chain+' 链 '+x.distance+' Å').join('、')||'尚无读数'}</p></div>
     <div><h4>建议重点讲解</h4>${a.gaps.map(x=>`<div class="orl-weight"><span>${x.label}</span><b>${x.misses} 人需补充</b></div>`).join('')}</div></div>
-    <h4>找错挑战 · 答对人数</h4>${a.counts.map(x=>`<div class="orl-weight"><span>${esc(x.sentence)}</span><b>${x.correct} / ${roster.length}</b></div>`).join('')}
+    <h4>下一轮怎么讲</h4><p class="od-reteach">${esc(a.reteach)}</p><button type="button" data-go="round">布置撤证推演</button><h4>找错挑战 · 答对人数</h4>${a.counts.map(x=>`<div class="orl-weight"><span>${esc(x.sentence)}</span><b>${x.correct} / ${roster.length}</b></div>`).join('')}
     <h4>成员分工与答辩</h4>${roster.map((v,i)=>`<details><summary>${esc(v.answer.name||'学员 '+(i+1))}　·　${esc(v.answer.role)}　·　${v.grade.total} 分</summary>
     <p>${esc(v.answer.why)}</p><p><b>${esc(v.answer.question)}</b><br>${esc(v.answer.reply)}</p>
     <p>选取资料　${v.answer.refs.map(sourceName).join('、')||'无'}<br>观察记录　${v.answer.observations.map(x=>x.chain+' 链 '+x.distance+' Å').join('、')||'无'}</p>
@@ -229,7 +231,7 @@ export function mountLesson(root,tab,ctx){
    if(mode==='study'){
      const title=isClass?room.title:'同一种药，为什么两份报告得出了不同结论？';
      const intro=isClass?room.task:'从一份晶体结构和一张计算结果表出发，判断报告里哪些结论有依据。';
-     const actions=isClass?tools():btn('open','打开科研工作台');
+     const actions=isClass?tools():btn('open','打开科研工作台')+'<button type="button" data-go="round">换一条证据试试</button>';
      const error=hasError?`<p role="alert" class="orl-alert">${esc(hasError)}</p>`:'';
      host.innerHTML=error+head(`${roomTag(room)}　/　伊马替尼 · ABL1`,title,intro,actions)+progress()+panes[step]()+(
        step<5?`<div class="orl-foot"><div>${step?btn('step','上一步','',step-1):`<span>资料来源　RCSB PDB · OriDrug</span>`}</div>
@@ -346,6 +348,11 @@ export function mountLesson(root,tab,ctx){
    if($('[data-l="halt"]'))$('[data-l="halt"]').hidden=!on;
  }
  function speech(name){
+   if(nativeAndroid()){
+     stop();activeSpeech=name;micUI('系统听写中…',true)
+     dictate().then(text=>{if(!dispose&&activeSpeech===name)onDictation({detail:text})}).catch(e=>{activeSpeech=false;if(!dispose)micUI(e.message,false)})
+     return
+   }
    if(typeof window.OriDrugAndroid?.listen==='function'){
      stop();activeSpeech=name;
      try{window.OriDrugAndroid.listen();if(activeSpeech)micUI('请说出判断，识别结果会填入本页。',true);return}
@@ -443,7 +450,7 @@ export function mountLesson(root,tab,ctx){
        case 'build':mode='build';draft=makeRoom();render(true);break;
        case 'join':mode='join';assistMsg='';render(true);break;
        case 'paste':joinLink($('[data-link]').value);break;
-       case 'camera':$('[data-camera]').click();break;
+       case 'camera':if(nativeAndroid()){const photo=await capturePhoto();if(!dispose)await decodeImage(photo)}else $('[data-camera]').click();break;
        case 'upload':$('[data-upload]').click();break;
        case 'recover':{
          const previous=archivedTeams()[+val];if(!previous)break;

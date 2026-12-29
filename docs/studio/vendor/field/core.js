@@ -23,14 +23,19 @@ export function splitClaims(text){
     return {text:t,risks,question}
   })
 }
-function dateOf(s){
-  const m=s.match(/(?:有效期(?:至)?|失效日期|到期(?:日)?|expiry|exp(?:iry date)?)[\s至:：.]*((?:20)?\d{2})[年.\/\- ]+(\d{1,2})(?:[月.\/\- ]+(\d{1,2}))?/i)
-  if(!m)return ''
-  const y=+m[1]+(m[1].length===2?2000:0),mo=+m[2]
-  if(mo<1||mo>12)return ''
-  const end=new Date(y,mo,0).getDate(),day=m[3]?+m[3]:end
-  if(day<1||day>end)return ''
-  return [y,String(mo).padStart(2,'0'),String(day).padStart(2,'0')].join('-')
+export function dateOf(s){
+  const fields=s.normalize('NFKC').split(/(?:有效期(?:至|到|截止)?|失效日期|到期(?:日)?|\bexp(?:iry(?: date)?)?)[\s至:：.]*/i).slice(1)
+  if(!fields.length)return ''
+  const dates=new Set()
+  for(const field of fields){
+    const part=field.split(/[\n，。;；]|生产日期|批号|生产企业/)[0].trim()
+    const m=/^(20\d{2})(?:[年.\/\- ]+)(\d{1,2})(?:[月.\/\- ]+(\d{1,2}))?月?日?$/.exec(part)||/^(20\d{2})(\d{2})(\d{2})?$/.exec(part)
+    if(!m)return ''
+    const y=Number(m[1]),mo=Number(m[2]),end=new Date(y,mo,0).getDate(),day=m[3]?Number(m[3]):end
+    if(mo<1||mo>12||day<1||day>end)return ''
+    dates.add([y,String(mo).padStart(2,'0'),String(day).padStart(2,'0')].join('-'))
+  }
+  return dates.size===1?[...dates][0]:''
 }
 export function parsePacks(raw) {
   const txt=clean(raw).replace(/[【】\[\]]/g,'').replace(/(?<=[\u4e00-\u9fa5])[ \t]+(?=[\u4e00-\u9fa5])/g,'')

@@ -1,3 +1,4 @@
+import {queue} from './review.js'
 import * as bridge from './bridge.js'
 import {load,entries,keep,drop,flush} from './logbook.js'
 const $=s=>document.querySelector(s), root=$('#odscreen'), params=()=>new URLSearchParams(location.search)
@@ -9,7 +10,8 @@ const sections={
  class:['药学课堂','创建课堂或扫码加入，提交自己的判断','M2 8l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 8v8'],
  cabinet:['家庭药箱','拍下包装，核对成分和有效期','M3 7h18v14H3z M8 7V3h8v4 M9 14h6 M12 11v6'],
  explore:['研究探索','转动三维结构，比较证据，复盘推理','M12 2l9 5v10l-9 5-9-5V7z M12 12l9-5 M12 12L3 7 M12 12v10']}
-const labels={home:'首页',...Object.fromEntries(Object.entries(sections).map(([k,v])=>[k,v[0]])),archive:'我的档案',settings:'模型连接'}
+const shortNames={home:'首页',note:'记录',evidence:'核查',class:'课堂',cabinet:'药箱',explore:'探索'}
+const labels={home:'首页',...Object.fromEntries(Object.entries(sections).map(([k,v])=>[k,v[0]])),archive:'我的档案',settings:'模型连接',round:'证据推演'}
 let who,projs=[],cleanup,timer,token=0,tab,shown,ready=false
 function toast(msg){let t=$('#odtoast');t.textContent=String(msg);t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4200)}
 function url(t){let u=new URL(native?'https://leisuper2006-collab.github.io/oridrug/studio/index.html':location.href);u.hash='';u.search='';u.searchParams.set('tab',t);return u.href}
@@ -27,18 +29,25 @@ function rows(list){
  return list.map(e=>'<button class="oddoc" data-record="'+esc(e.id)+'"><span>'+esc(labels[e.type]||({'review':'复核','job':'任务','week':'周报','medicine':'药箱','lesson':'课堂'}[e.type]||'档案'))+'</span><b>'+esc(e.title)+'</b><time>'+date(e.createdAt)+'</time></button>').join('')||'<p class="odfine">从一条语音笔记、一篇论文或一次课堂练习开始，保存后可以在这里找回。</p>'
 }
 function home(){
- root.innerHTML='<section class="odhero"><div class="odflag">'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})+'</div><h1>今天，有什么新发现？</h1><p>把组会里的想法记下来，连同出处和下一步要做的事，一起放回课题。</p><button class="odprimary" data-go="note">记一条研究笔记</button></section><section class="odsection"><div class="odtop"><h2>开始工作</h2><small>'+local()+'</small></div><div class="odgrid">'+Object.entries(sections).map(([id,[name,desc,icon]])=>'<button data-go="'+id+'"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+icon+'"/></svg><b>'+name+'</b><span>'+desc+'</span></button>').join('')+'</div></section><section class="odsection"><div class="odtop"><h2>最近保存</h2><button class="odlink" data-go="archive">复核与传送 ›</button></div>'+rows(entries().slice(0,4))+'</section>'
+ root.innerHTML='<section class="odhero"><div class="odflag">'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})+'</div><h1>今天发现了什么？</h1><p>记下组会讨论，核对资料出处，把下一步安排带回课题。</p><button class="odprimary" data-go="note">记一条研究笔记</button></section><section class="odsection"><div class="odtop"><h2>开始工作</h2><small>'+local()+'</small></div><div class="odgrid">'+Object.entries(sections).map(([id,[name,desc,icon]])=>'<button data-go="'+id+'"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+icon+'"/></svg><b>'+name+'</b><span>'+desc+'</span></button>').join('')+'</div></section><section class="odsection"><div class="odtop"><h2>最近保存</h2><button class="odlink" data-go="archive">复核与传送 ›</button></div>'+rows(entries().slice(0,4))+'</section>'
+ let done=[]
+ try{const ds=JSON.parse(localStorage.getItem('ori.field.'+ctx.ownerId+'.done')||'[]');if(Array.isArray(ds))done=ds}catch{}
+ const q=queue(entries(),done)
+ const focus=document.createElement('section');focus.className='od-focus'
+ focus.innerHTML='<div><strong>今天的复核</strong><p>'+q.tasks+' 项待办　'+q.missing+' 份笔记待补出处　'+q.judgments+' 条论断待核</p></div><button data-go="note">整理组会</button><button data-go="round" class="odprimary">证据推演'+(q.practice?' · '+q.practice+' 次':'')+'</button>'
+ root.querySelector('.odsection').after(focus)
 }
 function readable(data,depth=0){
+ if(data?.format==='oridrug.evidence-round/1')return String(data.detail||'')+'\n我的解释　'+String(data.reflection||'')
  if(data==null||depth>7)return ''
  if(typeof data==='string')return data.startsWith('data:')?'附件保存在原记录中':data.slice(0,15000)
  if(typeof data!=='object')return String(data)
- const cn={original:'原文',refs:'出处',follow:'后续安排',claims:'论断',risks:'待核项',papers:'文献',term:'检索词',journal:'期刊',year:'年份',abstract:'摘要',title:'标题',question:'问题',source:'来源',url:'链接',content:'内容',date:'日期',text:'文字',author:'作者',summary:'摘要',answer:'回答',result:'结果',stage:'阶段',comment:'复核意见',decision:'处理',project:'课题',tasks:'待办',notes:'笔记',report:'报告',record:'原记录',score:'得分',createdAt:'保存时间',name:'名称',expiry:'有效期',evidence:'证据',claim:'说法',query:'检索词',type:'类型',support:'支持程度',status:'状态'}
+ const cn={verification:'查证方式',why:'理由',ref:'资料出处',quote:'原文摘录',detail:'判断过程',reflection:'我的解释',code:'练习码',retained:'保留项',direct:'来源',error:'找错',format:'格式',original:'原文',refs:'出处',follow:'后续安排',claims:'论断',risks:'待核项',papers:'文献',term:'检索词',journal:'期刊',year:'年份',abstract:'摘要',title:'标题',question:'问题',source:'来源',url:'链接',content:'内容',date:'日期',text:'文字',author:'作者',summary:'摘要',answer:'回答',result:'结果',stage:'阶段',comment:'复核意见',decision:'处理',project:'课题',tasks:'待办',notes:'笔记',report:'报告',record:'原记录',score:'得分',createdAt:'保存时间',name:'名称',expiry:'有效期',evidence:'证据',claim:'说法',query:'检索词',type:'类型',support:'支持程度',status:'状态'}
  return Object.entries(data).filter(([k,v])=>v!==''&&v!=null&&!['base64','image','audio','id'].includes(k)).slice(0,80).map(([k,v])=>(Array.isArray(data)?(Number(k)+1)+'. ':(cn[k]||k)+'　')+readable(v,depth+1)).join('\n')
 }
 async function exportData(list){
  await flush()
- if(!list.length)return toast('尚无记录可导出')
+ list=list.filter(r=>!['medicine','cabinet'].includes(r.type));if(!list.length)return toast('尚无记录可导出')
  let raw=JSON.stringify({format:'oridrug.studio/1',entries:list},null,2),name='OriDrug-'+new Date().toISOString().slice(0,10)+'.json'
  if(raw.length>18000000)return toast('档案较大，请逐条导出')
  if(native&&window.OriDrugAndroid)return window.OriDrugAndroid.saveText(name,'application/json',raw)
@@ -51,7 +60,7 @@ function detail(id){
  $('#odback').onclick=archive;$('#odone').onclick=()=>exportData([r])
  $('#oddelete').onclick=async()=>{if(confirm('从本机档案删除这条记录？')){await drop(id);archive()}}
  $('#odreview').onclick=async()=>{const comment=$('#odcomment').value.trim();if(!comment)return toast('请填写理由与下一步');keep('review','复核 · '+r.title,{record:r.title,origin:id,decision:$('#odresult').value,comment});await flush();archive();toast('复核意见已保存')}
- if(projs.length){
+ if(projs.length&&!['medicine','cabinet'].includes(r.type)){
  $('#odsend').innerHTML='<h3>写入科研工作台</h3><label>目标课题<select id="odtarget">'+projs.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join('')+'</select></label><label>研究阶段<select id="odstage">'+Array.from({length:18},(_,i)=>'<option value="'+(i+1)+'">第 '+(i+1)+' 阶段</option>').join('')+'</select></label><label>随课题保存的内容<textarea id="odwrite" rows="5" maxlength="10000"></textarea></label><button id="odattach">确认写入课题</button>'
  $('#odwrite').value=readable(r.data).slice(0,10000);$('#odstage').value=projs[0].focus||1;$('#odtarget').onchange=()=>$('#odstage').value=projs.find(p=>p.id===$('#odtarget').value).focus||1
  $('#odattach').onclick=async()=>{try{await bridge.attach($('#odtarget').value,Number($('#odstage').value),r.title,$('#odwrite').value);toast('记录已写入选定课题');$('#odattach').disabled=true}catch(e){toast(e.message)}}
@@ -61,7 +70,7 @@ function detail(id){
 async function incoming(f){
  if(!f||f.size>24000000)return toast('请选择小于 24 MB 的档案文件')
  let data=JSON.parse(await f.text(),(k,v)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error('档案字段有误');return v})
- if(data.format!=='oridrug.studio/1'||!Array.isArray(data.entries)||data.entries.length>2000||!data.entries.every(r=>r&&typeof r==='object'&&typeof r.title==='string'&&typeof r.type==='string'&&typeof r.id==='string'&&/^[0-9a-f-]{36}$/i.test(r.id)&&Number.isFinite(Date.parse(r.createdAt))&&r.data!==undefined))throw Error('请使用随身工作台导出的 JSON 档案')
+ if(data.format!=='oridrug.studio/1'||!Array.isArray(data.entries)||data.entries.length>2000||!data.entries.every(r=>r&&['note','citation','week','class','lesson','explore','evidence','job','review','report'].includes(r.type)&&r.data&&typeof r.data==='object'&&typeof r==='object'&&typeof r.title==='string'&&typeof r.type==='string'&&typeof r.id==='string'&&/^[0-9a-f-]{36}$/i.test(r.id)&&Number.isFinite(Date.parse(r.createdAt))&&r.data!==undefined))throw Error('请使用随身工作台导出的 JSON 档案')
  if(!confirm('将 '+data.entries.length+' 条档案导入当前设备？重复记录会自动跳过。'))return
  let count=0;for(const r of data.entries.reverse())if(keep(r.type,r.title,r.data,r.id,r.createdAt))count++
  await flush();archive();toast('已导入 '+count+' 条，跳过 '+(data.entries.length-count)+' 条重复记录')
@@ -101,22 +110,23 @@ async function render(){
  const n=++token;cleanup?.();cleanup=null;shown=null
  tab=params().get('tab')||((params().get('text')||params().get('url'))?'evidence':'home');if(!Object.hasOwn(labels,tab))tab='home'
  document.title=labels[tab]+' · OriDrug 随身工作台'
- $('#odnav').innerHTML=Object.entries(labels).slice(0,6).map(([k,v])=>'<button data-go="'+k+'" '+(tab===k?'aria-current="page"':'')+'>'+v+'</button>').join('')
+ $('#odnav').innerHTML=Object.entries(labels).slice(0,6).map(([k,v])=>'<button data-go="'+k+'" '+(tab===k?'aria-current="page"':'')+'>'+'<span class="od-long">'+v+'</span><span class="od-short" aria-label="'+v+'">'+shortNames[k]+'</span></button>').join('')
  $('#odnav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});window.scrollTo(0,0)
  const slot=document.createElement('div');root.replaceChildren(slot)
  try{
- if(tab==='home')home();else if(tab==='archive')archive();else if(tab==='settings')settings();else{
+ if(tab==='round'){const {mountRound}=await import('./round.js');if(n===token)mountRound(slot,ctx)}else if(tab==='home')home();else if(tab==='archive')archive();else if(tab==='settings')settings();else{
  const mount=['class','explore'].includes(tab)?(await import('./lesson.js')).mountLesson:(await import('./field.js')).mountField
  if(token!==n)return
  const release=await mount(slot,tab,ctx);if(typeof release==='function'){if(token===n)cleanup=release;else release()}
  }
  }catch(e){console.error(e);slot.innerHTML='<p>页面未能加载，请检查网络后重试。</p><button data-go="'+tab+'">重新打开</button>'}
 }
+window.addEventListener('oridrug-back',e=>{if(shown){e.preventDefault();archive()}else if(tab!=='home'){e.preventDefault();history.replaceState({},'','./index.html');render()}else{e.preventDefault();openProject()}})
 document.addEventListener('click',e=>{let btn=e.target.closest('[data-go],[data-record]');if(!btn||!ready)return;e.preventDefault();if(btn.dataset.go)go(btn.dataset.go);else detail(btn.dataset.record)})
 $('#odopen').onclick=openProject
 window.addEventListener('popstate',()=>{if(ready)render()})
 window.addEventListener('bookerror',()=>toast('保存失败，请检查本机剩余空间并重新保存。'))
-window.oridrugReceive=async(text,b64,mime)=>{if(!ready){setTimeout(()=>window.oridrugReceive(text,b64,mime),200);return}await go('evidence');const file=b64?new File([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],'分享图片.'+(mime==='image/png'?'png':'jpg'),{type:mime}):undefined;window.dispatchEvent(new CustomEvent('oridrug-share',{detail:{text,file}}))}
+window.oridrugReceive=async(text,b64,mime)=>{if(!ready){setTimeout(()=>window.oridrugReceive(text,b64,mime),200);return}await go('evidence');const file=b64?new File([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],'分享图片.'+(mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg'),{type:mime}):undefined;window.dispatchEvent(new CustomEvent('oridrug-share',{detail:{text,file}}))}
 async function boot(){
  try{who=await bridge.init()}catch{}
  ctx.ownerId=who?.id||"local";await load(who?.id,bridge.localKey());await syncJobs();ready=true;await render()

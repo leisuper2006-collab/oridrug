@@ -1,3 +1,5 @@
+import {bindClaim, filterPacks, recent} from './review.js'
+import {nativeAndroid,capturePhoto,dictate} from './capture.js'
 import {stages,clean,organize,splitClaims,parsePacks,daysTo,dupPairs,sources,paperExcerpts} from './vendor/field/core.js'
 import {readSource,suggestTerms,papers,scanGrid} from './vendor/field/io.js'
 import {projects,attach} from './bridge.js'
@@ -164,12 +166,13 @@ export function mountField(root,tab,ctx){
       btn('saveNote','确认归档','odprimary')
   }
   const tasksOf=e=>clean(e.data?.tasks).split(/\n+/).filter(Boolean)
+  let reportProject='*'
   function noteSide(){
     const rows=recs(),todo=rows.flatMap(e=>tasksOf(e).map((text,i)=>({id:e.id+'_'+i,text,p:e.data.project})))
     const done=ls('done')
     side.innerHTML='<div class="of-stats"><div><b>'+rows.length+'</b>研究记录</div><div><b>'+todo.filter(t=>!done.includes(t.id)).length+'</b>待办</div><div><b>'+rows.filter(e=>!e.data.refs).length+'</b>待补出处</div></div>'+
       (todo.length?'<div class="of-list">'+todo.map(t=>'<label class="of-task"><input type="checkbox" data-task="'+h(t.id)+'" '+(done.includes(t.id)?'checked':'')+'><span>'+h(t.text)+'<small>'+h(t.p)+'</small></span></label>').join('')+'</div>':'<p class="of-guide">记录里提到的核对、补充和汇报工作，确认后会列在这里。完成一项就可以勾选一项。</p>')+
-      '<div class="of-row">'+btn('weekly','生成周报')+btn('meeting','组会汇报')+'</div><div class="of-report"></div>'+
+      '<label>汇报范围<select name="reportProject"><option value="*">全部课题</option>'+[...new Set(rows.map(e=>String(e.data.project||'')))].map(name=>'<option value="p'+h(name)+'" '+(reportProject==='p'+name?'selected':'')+'>'+h(name||'未分类课题')+'</option>').join('')+'</select></label><div class="of-row">'+btn('weekly','生成周报')+btn('meeting','组会汇报')+'</div><div class="of-report"></div>'+
       '<div class="of-jobs"></div><h3>最近的记录</h3>'+
       (rows.slice(0,8).map((e,i)=>'<details><summary>'+h(e.title)+'</summary><p>'+h([e.data.project,e.data.stage,e.data.source].filter(Boolean).join(' · '))+'</p><p class="of-pre">'+h(e.data.original)+'</p>'+field('ref'+i,'资料出处',e.data.refs||'')+btn('cite:'+i,'另存补充记录','odlink')+(e.data.audio?btn('play:'+i,'听录音','odlink','sound')+'<div id="of-player'+i+'"></div>':'')+'</details>').join('')||'<p class="of-fine">保存在本机的研究记录可在「我的档案」中查看。</p>')
     jobList()
@@ -210,12 +213,18 @@ export function mountField(root,tab,ctx){
     }
   }
   function compose(kind){
-    const rows=recs().filter(e=>Date.now()-new Date(e.createdAt).valueOf()<=7*86400000)
+    reportProject=$('[name=reportProject]')?.value||'*'
+    const rows=recent(recs(),reportProject==='*'?null:reportProject.slice(1))
     if(!rows.length)throw Error('过去七天还没有记录，请先归档本次材料。')
     const done=ls('done'),parts=[kind+' · '+stamp()]
     for(const name of [...new Set(rows.map(r=>r.data.project))]){
       const list=rows.filter(r=>r.data.project===name)
-      parts.push('\n'+(name||'未分类课题'))
+      const checks=recent(ctx.entries().filter(r=>r.type==='evidence'&&Array.isArray(r.data?.claims)),String(name||''))
+      const pending=list.flatMap(e=>tasksOf(e).filter((_,i)=>!done.includes(e.id+'_'+i))).length
+      parts.push('\n'+(name||'未分类课题'),list.length+' 条笔记，'+pending+' 项待办，'+list.filter(x=>!x.data.refs).length+' 份待补出处，'+checks.length+' 份证据核查')
+      for(const check of checks)for(const item of check.data.claims.slice(0,35)){
+        parts.push('核查　'+clean(item?.text)+'（'+clean(item?.support)+'）'+(item?.ref?'　'+clean(item.ref):''),clean(item?.why))
+      }
       for(const e of list){
         parts.push('• '+e.title+(e.data.stage?'（'+e.data.stage+'）':''))
         parts.push(e.data.original.slice(0,260))
@@ -273,7 +282,7 @@ export function mountField(root,tab,ctx){
     side.innerHTML=(analysis?'<div class="of-pre of-guide">'+h(analysis)+'</div>':'')+
       '<p class="of-fine">点击具体论断生成检索词，再结合论文核对。橙色标记提示需要复查的地方。</p>'+
       claims.slice(0,35).map((c,i)=>'<div class="of-claim"><button type="button" data-f="claim:'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+h(c.text)+'</button><div>'+
-      c.risks.map(r=>'<strong>'+h(r)+'</strong>').join('')+'</div><p>'+h(c.question)+'</p><label>证据支持程度<select name="support'+i+'">'+opts(['待核对','直接支持','部分支持','结论不一致','资料不足'])+'</select></label></div>').join('')+
+      c.risks.map(r=>'<strong>'+h(r)+'</strong>').join('')+'</div><p>'+h(c.question)+'</p><label>证据支持程度<select name="support'+i+'">'+opts(['待核对','直接支持','部分支持','结论不一致','资料不足'])+'</select></label><div class="od-proof" hidden>'+field('refId'+i,'这句话的出处','',0,'PMID、DOI、结构编号或资料名与页码')+field('quote'+i,'原文摘录','',2,'从选中论文的摘要复制原句，或手工摘录原件')+field('why'+i,'判断理由','',2,'对比对象、条件或观察结果')+'<small>输入已勾选论文的 PMID 时，自动在该摘要中定位原句。其他来源标为人工摘录。</small></div></div>').join('')+
       (claims.length>35?'<p class="of-alert">本次列出前 35 句。请分段处理其余内容。</p>':'')+
       field('compare','逐项对照','',5,'研究对象、研究条件、结局指标、对应 PMID 和待查事项')+
       field('eProject','关联课题','',0,'可选')+btn('keepClaim','保存核查记录','odprimary')
@@ -327,7 +336,7 @@ export function mountField(root,tab,ctx){
     draft.innerHTML=heading(edited?'修改药品档案':'待确认 · '+queue.length+' 份')+
       (queue.length>1?'<p class="of-fine">下一份　'+h(queue[1].name||'药盒标签')+'</p>':'')+
       '<div class="of-pair">'+field('name','药品名称',p.name)+field('generic','通用名称',p.generic)+field('spec','外包装规格',p.spec)+field('date','有效期至',p.date,0,'','date')+'</div>'+
-      '<p class="of-fine">仅标明年月时填入该月最后一天，请对照盒身核实。</p>'+
+      '<p class="of-fine">有效期只标到月时，用月末设置提醒。遇到多个日期或标注不清，请对照实物手动核实。</p>'+
       field('manufacturer','生产企业',p.manufacturer)+field('approval','批准文号',p.approval)+
       field('ingredient','成分名称 · 用顿号分开',p.ingredient,0,'按说明书填写')+field('notes','说明书与备注',p.notes,3)+
       '<div class="of-row">'+btn('readBox','AI 核对标签','odlink','star')+'</div><p class="of-fine">仅在点击并同意后，将上方「说明书与备注」文字交给已连接的模型。请先删去姓名、电话等个人信息。</p><div class="of-labelAI"></div>'+
@@ -346,6 +355,7 @@ export function mountField(root,tab,ctx){
       '<div class="of-row">'+btn('notify','开启到期提醒')+btn('calendar','添加到日历','odlink')+'</div><p class="of-fine">打开药箱时检查有效期。将提醒导入系统日历，关闭页面后也能收到日历通知。</p>'+
       (pairs.length?'<h3>容易混淆的包装与成分</h3>'+pairs.map(({a,b,shared,matched})=>'<div class="of-warning"><strong>'+h([...matched,...(shared.length?['相同成分　'+shared.join('、')]:[])].join(' · '))+'</strong><div class="of-pair">'+[a,b].map(p=>'<div>'+h(p.name)+'<br><b>'+h(p.spec||'规格未填')+'</b></div>').join('')+'</div><p>请核对实物和说明书。有疑问时，请带上药盒咨询药师。</p></div>').join(''):'')+
       (rows.length?'<h3>按有效期排列</h3>'+rows.map((p,i)=>'<div class="of-item"><div class="of-heading"><h4>'+h(p.name)+'</h4><span class="'+(daysTo(p.date)<=30?'of-alert':'of-fine')+'">'+h(expiration(p))+'</span></div><p>'+h([p.generic,p.spec].filter(Boolean).join(' · '))+'</p><details><summary>药品资料</summary><p class="of-pre">'+h([p.manufacturer,p.approval,p.ingredient,p.date,p.notes].filter(Boolean).join('\n'))+'</p><div class="of-row">'+btn('edit:'+i,'修改')+btn('remove:'+i,'移出药箱','oddanger')+'</div></details>'+btn('speak:'+i,'朗读药名和规格','odlink','sound')+'</div>').join(''):'<p class="of-guide">第一次盘点时，可连续选择多张药盒照片。每份资料核对后再单独放入药箱。</p>')
+    filterPacks(side,rows,daysTo)
   }
   async function expiryNotify(force=false){
     if(!ls('cabinetNotify',false)||!force&&ls('lastCheck','')===stamp())return
@@ -369,6 +379,7 @@ export function mountField(root,tab,ctx){
     $('.of-camera')?.remove()
   }
   async function camera(){
+    if(nativeAndroid()){const file=await capturePhoto();if(!signal.aborted)await load([file]);return}
     if(videoStream){closeCamera();return}
     if(!navigator.mediaDevices?.getUserMedia)return $('#of-camera').click()
     try{
@@ -396,6 +407,8 @@ export function mountField(root,tab,ctx){
     if(id==='closeCam')return closeCamera()
     if(id==='file')return $('#of-file').click()
     if(id==='mic'){
+      if(nativeAndroid()){if(!confirm('系统听写可能联网。如有其他参与者，请先取得同意。确认开始吗？'))return
+        const text=await dictate();if(!signal.aborted){fill(text);await organizeDraft(false)}return}
       if(!window.OriDrugAndroid?.listen)return voice()
       if(confirm('将调用系统听写服务。如有其他参与者，请先取得同意。确认开始吗？'))window.OriDrugAndroid.listen()
       return
@@ -435,7 +448,7 @@ export function mountField(root,tab,ctx){
         const write=$('[name=writeBack]')?.checked,p=currentProjects.find(e=>e.title===d.project)
         if(write&&(!p||!d.stage))throw Error('请选择已有课题和研究阶段。')
         if(recording){d.audio=crypto.randomUUID();await recordingStore(d.audio,recording)}
-        save('note',d.title,d);reset();noteSide()
+        save('note',d.title,d);await ctx.flush();reset();noteSide()
         if(write){
           try{await attach(p.id,stages.indexOf(d.stage)+1,d.title,[d.original,d.source,d.tasks,d.follow,d.refs].filter(Boolean).join('\n\n'))}
           catch(e){throw Error('本机已保存，课题写入失败。'+e.message)}
@@ -477,10 +490,14 @@ export function mountField(root,tab,ctx){
       if(['compare','translate','discuss'].includes(id))return compare(id)
       if(id==='append'){$('[name=compare]').value=[val('compare'),$('.of-chat p').textContent].filter(Boolean).join('\n');$('[name=compare]').focus();return}
       if(id==='keepClaim'){
-        const s=choose(),items=claims.slice(0,35).map((c,i)=>({...c,support:val('support'+i)}))
-        if(items.some(e=>['直接支持','部分支持','结论不一致'].includes(e.support))&&!s.length&&!sources(val('compare')).length)throw Error('请勾选研究或在笔记中注明原始出处。')
+        const s=choose(),items=claims.slice(0,35).map((c,i)=>{
+          const support=val('support'+i)
+          const linked=['直接支持','部分支持','结论不一致'].includes(support)
+          return bindClaim({...c,support,ref:linked?val('refId'+i):'',quote:linked?val('quote'+i):'',why:linked?val('why'+i):''},s)
+        })
+        if(!items.length)throw Error('请先填写可核查的论断。')
         save('evidence',items[0]?.text.slice(0,44)||'证据核查',{original:getRaw(),claims:items,term:val('term'),papers:s,notes:val('compare'),project:val('eProject')})
-        toast('原文和核查记录已保存。');return
+        await ctx.flush();status('已保存 '+items.length+' 条核查记录。'+items.filter(i=>i.verification==='摘要原句已定位').length+' 条已定位摘要原句。');toast('原文和核查记录已保存。');return
       }
     }
     if(med){
@@ -519,6 +536,7 @@ export function mountField(root,tab,ctx){
         const pack={...queue[0],id:edited||crypto.randomUUID(),confirmedAt:new Date().toISOString()}
         for(const k of ['name','generic','spec','date','manufacturer','approval','ingredient','notes'])pack[k]=val(k)
         if(id==='readDraft')return speak(medInfo(pack))
+        if(pack.date&&!Number.isFinite(daysTo(pack.date)))throw Error('请核对包装标注日期。')
         if(!pack.name)throw Error('请先填写药品名称。')
         if(!$('[name=certified]').checked)throw Error('请先核对实物并勾选确认。')
         put('cabinet',[pack,...packs().filter(r=>r.id!==pack.id)])
@@ -533,7 +551,12 @@ export function mountField(root,tab,ctx){
     try{await act(button.dataset.f)}finally{button.disabled=false}
   }))
   add(host,'change',guard(async e=>{
+    if(e.target.name?.startsWith('support')){
+      const el=e.target.closest('.of-claim')?.querySelector('.od-proof')
+      if(el)el.hidden=!['直接支持','部分支持','结论不一致'].includes(e.target.value)
+    }
     if(e.target.hasAttribute('data-paper')){renderExcerpts();$('.of-chat')?.replaceChildren()}
+    if(e.target.name==='reportProject'){reportProject=e.target.value;$('.of-report').replaceChildren()}
     if(e.target.dataset.task){const id=e.target.dataset.task;put('done',e.target.checked?[...ls('done'),id]:ls('done').filter(t=>t!==id));noteSide()}
   }))
   add(host,'input',e=>{
