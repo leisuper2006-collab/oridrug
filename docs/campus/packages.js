@@ -1,184 +1,190 @@
 const oriCampusPackages={
   "apk": {
-    "name": "OriDrug-1.2.0-Android-Campus.apk",
-    "size": 49932932,
+    "name": "OriDrug-1.2.1-Android-Campus.apk",
+    "size": 50785049,
     "mime": "application/vnd.android.package-archive",
-    "check": "12a8f1a37f9a9a0eeed281ae6cb9186b1dc76c74bcead8346a079fbaf3242d6c",
+    "check": "9edc21ea15db4bea3184ec0c7321e54fdce144c73e3424e21c9ac46bd4f67fea",
     "parts": [
       {
-        "url": "files/od-android-1.2.0.00.part",
-        "check": "759251d0cf8e65b3139b64af6bd54d500762c5547674b16ef59f78dc656ff42c",
+        "url": "files/od-android-1.2.1.00.part",
+        "check": "176abeeb0d3ab31052280df33e0cac15842195b67d6098a511deaa28885bc23c",
         "size": 3600000,
         "offset": 0
       },
       {
-        "url": "files/od-android-1.2.0.01.part",
-        "check": "360abe0774be0849e66bb46e9c43f1642b6b51d2585278890ca937f0f67a4264",
+        "url": "files/od-android-1.2.1.01.part",
+        "check": "a110827e3ed7f6542765e994e99a5ff49c9f4b3a7cdc913d6917daaeddca2fe0",
         "size": 3600000,
         "offset": 3600000
       },
       {
-        "url": "files/od-android-1.2.0.02.part",
-        "check": "87e8f5840bd20dd8e74567fd39be2ea5f57e836f1efb65beaa8b3e973dfe023e",
+        "url": "files/od-android-1.2.1.02.part",
+        "check": "9c6a52cbcb90ac3198ddb7a0281425b6741a93052fe1aab0e316a1c044e5a52e",
         "size": 3600000,
         "offset": 7200000
       },
       {
-        "url": "files/od-android-1.2.0.03.part",
-        "check": "e033edba8ac1bc90e69d3430109deef427d7fcad16fcdd0424eaee05f1ceb3b2",
+        "url": "files/od-android-1.2.1.03.part",
+        "check": "dec0b198ff297d805e5df2dbe2d93e05b445d3e4b90af2aee86a5d8b1037bb68",
         "size": 3600000,
         "offset": 10800000
       },
       {
-        "url": "files/od-android-1.2.0.04.part",
-        "check": "4cef98931f8a37ecb53b65c82ce293f9f899799aa434ad2a5e14006951eafb67",
+        "url": "files/od-android-1.2.1.04.part",
+        "check": "b511a3cfa3324e3fc1a9d01649b9f876af0ef3434e018eee9d730c2bb2e8a84c",
         "size": 3600000,
         "offset": 14400000
       },
       {
-        "url": "files/od-android-1.2.0.05.part",
-        "check": "483d3fcc94dcf495fda3dec437d4d472ebd34f42aa0dbabb0200a01bb060b1db",
+        "url": "files/od-android-1.2.1.05.part",
+        "check": "4e7a8742d3941c2f88b8ba2d6c29fd435f25e3cbdc16f8cf228f4c489575bf98",
         "size": 3600000,
         "offset": 18000000
       },
       {
-        "url": "files/od-android-1.2.0.06.part",
-        "check": "df150ecf1c2f198e1fb5f7b7f0a67db4be1a6f37f3db4ad3876e63d18223de3e",
+        "url": "files/od-android-1.2.1.06.part",
+        "check": "849e5171545a37df7fe5f7c34fbf0505f47d5293010611993f7c1b9f31a9e219",
         "size": 3600000,
         "offset": 21600000
       },
       {
-        "url": "files/od-android-1.2.0.07.part",
-        "check": "ee42ff1009439e4bd34ddd372ee5de1f7c44e37635ef53310d5b9872fd2d2cf1",
+        "url": "files/od-android-1.2.1.07.part",
+        "check": "34a94d583a0c7c780f42b7887c265506bb56b97d40126af7ed6e5c72c69aecb8",
         "size": 3600000,
         "offset": 25200000
       },
       {
-        "url": "files/od-android-1.2.0.08.part",
-        "check": "669a1558c43a117c7c099a3d9c4216461aa459c96a7a349887265aa24eba4374",
+        "url": "files/od-android-1.2.1.08.part",
+        "check": "d987b1bcf2c65f1fe0bab47b212758b792dea63702427ac6661002f18d8a94fb",
         "size": 3600000,
         "offset": 28800000
       },
       {
-        "url": "files/od-android-1.2.0.09.part",
-        "check": "762280215d26b93c5f64629cb88d606dfde37305afae72858e4e03a5c943442a",
+        "url": "files/od-android-1.2.1.09.part",
+        "check": "5bbf679c414639e7b244dd44d4b4bf48d5db4e61f7781b0d95e889b974b1cce4",
         "size": 3600000,
         "offset": 32400000
       },
       {
-        "url": "files/od-android-1.2.0.10.part",
-        "check": "7bee3454e3b3adf191630e4c8effd21b02aac73e92d52cb81910f66339e0ce4d",
+        "url": "files/od-android-1.2.1.10.part",
+        "check": "47f275919f01a684106a1f4c6798ae219313292636b45c7552eafe95000f5d91",
         "size": 3600000,
         "offset": 36000000
       },
       {
-        "url": "files/od-android-1.2.0.11.part",
-        "check": "f4b16de5be8867c4902cde7a5780320ef40e835a06586d5ff7ea8a29faeacf91",
+        "url": "files/od-android-1.2.1.11.part",
+        "check": "f07eeed09d6bbc48d95fbaae089e38b46fa16d34a37e8519524d4a281fa33067",
         "size": 3600000,
         "offset": 39600000
       },
       {
-        "url": "files/od-android-1.2.0.12.part",
-        "check": "c1780375618847aa5ec7a839da861f85ac10d9fb7d4d96cf4e01c940e14bc26e",
+        "url": "files/od-android-1.2.1.12.part",
+        "check": "80372ff14f061b70bde813003580e44ab4d943185abbfada67d987156eb27a23",
         "size": 3600000,
         "offset": 43200000
       },
       {
-        "url": "files/od-android-1.2.0.13.part",
-        "check": "e5d36388af16e6ed96e891f5310aabbe6347982d8679f7a90a7aae37a7294e30",
-        "size": 3132932,
+        "url": "files/od-android-1.2.1.13.part",
+        "check": "446c7d280a4ee49a006c21d3a4da774375990027889d3d1f73d4b30330d77096",
+        "size": 3600000,
         "offset": 46800000
+      },
+      {
+        "url": "files/od-android-1.2.1.14.part",
+        "check": "64ef6b54554261148378d2b74e32a1951eaa3d2ebfb85b9712ff1025b877e622",
+        "size": 385049,
+        "offset": 50400000
       }
     ]
   },
   "win": {
-    "name": "OriDrug-1.2.0-Windows-x64.zip",
-    "size": 48078357,
+    "name": "OriDrug-1.2.1-Windows-x64.zip",
+    "size": 48766815,
     "mime": "application/zip",
-    "check": "dd0723278098991cf76d0b0413c030e4a0166ed51e69f07d5fa82091b33fa5b7",
+    "check": "bff219318b6c6a7da62d25895ebeb03b5bb66daae33b088445846a6306e2faac",
     "parts": [
       {
-        "url": "files/od-windows-1.2.0.00.part",
-        "check": "70d282dddf19c5d73ad30217a6008ce5d5859836e6b573808525082956efd8ef",
+        "url": "files/od-windows-1.2.1.00.part",
+        "check": "3ffedccfedc8b649ce93270ccece6954f5f710a875ead1f03dc7a678e187d308",
         "size": 3600000,
         "offset": 0
       },
       {
-        "url": "files/od-windows-1.2.0.01.part",
-        "check": "292291ebd1b8b313ffa5e5546064d05d81d421b2e2c16929e728409de495c046",
+        "url": "files/od-windows-1.2.1.01.part",
+        "check": "2748450c380df52b526faf79d74ff2e54af20f7faa3a759c46fc2609292c2954",
         "size": 3600000,
         "offset": 3600000
       },
       {
-        "url": "files/od-windows-1.2.0.02.part",
-        "check": "470ea5b293b00c6dddc771dc1b5d5aa5aeaea7d0ebc211221b6dabc20ae7980c",
+        "url": "files/od-windows-1.2.1.02.part",
+        "check": "7635d7329c99ffb7ee420fd5aedc4d3a2018de6bbe8d9ad24b5d279542d929ce",
         "size": 3600000,
         "offset": 7200000
       },
       {
-        "url": "files/od-windows-1.2.0.03.part",
-        "check": "b59a2d9f3b0fb0effe4b8b702c0a94fc569ef0fc611234da43d1df7aa634d187",
+        "url": "files/od-windows-1.2.1.03.part",
+        "check": "543381e11b7822daeea859700e88938263ac9d808d49a5229b4b5289534c9ca9",
         "size": 3600000,
         "offset": 10800000
       },
       {
-        "url": "files/od-windows-1.2.0.04.part",
-        "check": "eaa81ffd114fbb309696fae6ef52216b9e367ae3200cb6b47523d31badd59cc2",
+        "url": "files/od-windows-1.2.1.04.part",
+        "check": "ea400146aa2db13557099d2f3a909fa5c346b087fc79d620bbd050bff8bca2e6",
         "size": 3600000,
         "offset": 14400000
       },
       {
-        "url": "files/od-windows-1.2.0.05.part",
-        "check": "99623f92df9b423ae5c6285d2ecb135db959b35a3ece78f0892b3e02b6322788",
+        "url": "files/od-windows-1.2.1.05.part",
+        "check": "d3ff14946dc472b9231d1940e2a8c94ea1fa6672792bee793b9b3480ec155317",
         "size": 3600000,
         "offset": 18000000
       },
       {
-        "url": "files/od-windows-1.2.0.06.part",
-        "check": "181f5b6ea8770aacda6bbfe207b1d0ada396f45b923bc835ae8bb8269cd2a906",
+        "url": "files/od-windows-1.2.1.06.part",
+        "check": "3232d4986b0f11824c99ca7e1262db767d2d51d8b4678eca8d07bda54b429f09",
         "size": 3600000,
         "offset": 21600000
       },
       {
-        "url": "files/od-windows-1.2.0.07.part",
-        "check": "7d36ab7ec36309acdde57204cd6c3f8dca7118339f78959f6d45792d4016f4d8",
+        "url": "files/od-windows-1.2.1.07.part",
+        "check": "39ae916924da173db905f6c42e8ddd97e74aefc19625ed1b3b3dfa8bc5879082",
         "size": 3600000,
         "offset": 25200000
       },
       {
-        "url": "files/od-windows-1.2.0.08.part",
-        "check": "ce4fed0cd9f91347416fd4754db830abca2430d16801ba4f366113c51c31e6ce",
+        "url": "files/od-windows-1.2.1.08.part",
+        "check": "7b9c27c3821c055df75260972fa69590239d83a34665c113753aa77fa9ff0634",
         "size": 3600000,
         "offset": 28800000
       },
       {
-        "url": "files/od-windows-1.2.0.09.part",
-        "check": "56035f33b052eef5abe84fa7200fbd491e821d19cd440f3c364b3bc3569bf382",
+        "url": "files/od-windows-1.2.1.09.part",
+        "check": "9819f3f35311b0a0cee19c4a646be46500a84cfcbdebcf59ee6929f24345c9e5",
         "size": 3600000,
         "offset": 32400000
       },
       {
-        "url": "files/od-windows-1.2.0.10.part",
-        "check": "10061c37e3820d0cb0b0cf9cfbf054fcef6a549dd02dbbef911f8f17e6357eaa",
+        "url": "files/od-windows-1.2.1.10.part",
+        "check": "e7e02f3ba86c2aeea2bd534e302c9da7aaf9ea6fc008ef4d3e4c19fa7d973af9",
         "size": 3600000,
         "offset": 36000000
       },
       {
-        "url": "files/od-windows-1.2.0.11.part",
-        "check": "69e6589961e80c9a94a15537df478c5779dbf77b92dc47630d02539173463afe",
+        "url": "files/od-windows-1.2.1.11.part",
+        "check": "cb42292913a30232ab218272c6bbee1ec2ecc8e21e69796c77772136040752fb",
         "size": 3600000,
         "offset": 39600000
       },
       {
-        "url": "files/od-windows-1.2.0.12.part",
-        "check": "211f7612a2a9119148166f5ac7a6742a17d553487a6e7f05205e032f3aa7e282",
+        "url": "files/od-windows-1.2.1.12.part",
+        "check": "d02a92a9d6f3dbb7da63556c2d6bb5c9605414e2f04ce0b1b6df857a0f95ad05",
         "size": 3600000,
         "offset": 43200000
       },
       {
-        "url": "files/od-windows-1.2.0.13.part",
-        "check": "a58992a48ca54116d92831648593175d9cd836dcba9bdb5a7b42976af0bf9e2d",
-        "size": 1278357,
+        "url": "files/od-windows-1.2.1.13.part",
+        "check": "afaf4fcf9cc575ab1fd9fb57672ed74c8f305fcb93fea40c4e22e22df5c47948",
+        "size": 1966815,
         "offset": 46800000
       }
     ]

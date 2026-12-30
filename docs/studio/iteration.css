@@ -33,3 +33,12 @@
  .odtools button{min-height:42px}
 }
 @media(max-width:350px){.odbrand b{font-size:18px}.odtools button{font-size:12px}.odsection .odtop small{font-size:12px}}
+
+/* OriDrug lotus */
+.odbrand img{object-fit:contain;transform:scale(1.15) translateY(.5%);transform-origin:58% center}
+@media(max-width:640px){.odbrand img{transform:scale(1.16);transform-origin:64% center}}
+@media(min-width:320px) and (max-width:365px){
+ .odbrand img{display:block;width:clamp(24px,calc(20vw - 40px),32px);height:auto;aspect-ratio:1;transform:scale(1.08)}
+ .odtools .odprimary{padding-inline:6px}
+}
+
